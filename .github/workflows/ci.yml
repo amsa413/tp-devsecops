@@ -37,7 +37,7 @@ jobs:
 
       # ETAPE 4 : Compilation Maven - TP1
       - name: Compiler et tester CyberShield
-        run: mvn -B clean package
+        run: mvn -B clean verify
 
       # ETAPE 5 : Analyse du code - TP3
       - name: Analyser le code avec SonarCloud
@@ -54,6 +54,7 @@ jobs:
 
       # ETAPE 6 : Construire l'image Docker - TP1
       - name: Construire image Docker CyberShield
+        id: docker_build
         run: docker build -t cybershield:latest .
 
       # ETAPE 7 : Tester l'application dans Docker
@@ -96,7 +97,7 @@ jobs:
 
       # ETAPE 10 : Generer rapport de securite
       - name: Generer rapport Trivy
-        if: always()
+        if: ${{ !cancelled() && steps.docker_build.outcome == 'success' }}
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: 'cybershield:latest'
