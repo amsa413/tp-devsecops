@@ -9,7 +9,8 @@
     <title>CyberShield | Security Dashboard</title>
 
     <link rel="stylesheet" href="/style.css">
-    <script src="/script.js" defer></script>
+    <script src="/script.js?v=2" defer></script>
+
 </head>
 
 <body>
@@ -84,21 +85,25 @@
 
                 <article class="metric-card">
                     <p>Security Status</p>
-                    <h3>Non verifie</h3>
+                    <h3 id="security-status">Non vérifié</h3>
                     <span>Derniere analyse de securite</span>
                 </article>
 
                 <article class="metric-card">
                     <p>CI/CD Pipeline</p>
-                    <h3>Non connecte</h3>
+                    <h3 id="pipeline-status">Non connecté</h3>
                     <span>GitHub Actions</span>
                 </article>
 
-                <article class="metric-card">
-                    <p>Monitoring</p>
-                    <h3>Non connecte</h3>
-                    <span>Prometheus et Grafana</span>
-                </article>
+
+
+               <article class="metric-card">
+                  <p>Monitoring</p>
+                 <h3 id="monitoring-status">En attente</h3>
+                 <span>Prometheus et Grafana</span>
+                 </article>
+
+
 
             </div>
         </section>
