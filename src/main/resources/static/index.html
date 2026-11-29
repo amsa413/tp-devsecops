@@ -1,22 +1,24 @@
 
 <!DOCTYPE html>
 <html lang="fr">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="CyberShield - Plateforme DevSecOps de supervision et de sécurité">
+    <meta name="description"
+          content="CyberShield - Plateforme DevSecOps de supervision et de sécurité">
 
     <title>CyberShield | Security Dashboard</title>
 
     <link rel="stylesheet" href="/style.css">
     <script src="/script.js?v=4" defer></script>
-
 </head>
 
 <body>
 
     <!-- Menu lateral -->
     <aside class="sidebar">
+
         <div class="logo">
             <span class="logo-icon">◆</span>
             <h2>CyberShield</h2>
@@ -25,16 +27,28 @@
         <p class="menu-label">PLATEFORME DEVSECOPS</p>
 
         <nav aria-label="Navigation principale">
-            <a class="nav-link active" href="#overview">◈ Dashboard</a>
-            <a class="nav-link" href="#security">◇ Security</a>
-            <a class="nav-link" href="#pipeline">◇ CI/CD Pipeline</a>
-            <a class="nav-link" href="#monitoring">◇ Monitoring</a>
+            <a class="nav-link active" href="#overview">
+                ◈ Dashboard
+            </a>
+
+            <a class="nav-link" href="#security">
+                ◇ Security
+            </a>
+
+            <a class="nav-link" href="#pipeline">
+                ◇ CI/CD Pipeline
+            </a>
+
+            <a class="nav-link" href="#monitoring">
+                ◇ Monitoring
+            </a>
         </nav>
 
         <div class="sidebar-footer">
             <span class="status-dot"></span>
             CyberShield Platform
         </div>
+
     </aside>
 
     <!-- Contenu principal -->
@@ -42,35 +56,55 @@
 
         <header class="topbar">
             <div>
-                <p class="eyebrow">SECURITY OPERATIONS CENTER</p>
+                <p class="eyebrow">
+                    SECURITY OPERATIONS CENTER
+                </p>
+
                 <h1>Security Dashboard</h1>
+
                 <p class="subtitle">
                     Supervision et securite de notre application DevSecOps
                 </p>
             </div>
 
-            <span class="environment-badge">DEMO ENVIRONMENT</span>
+            <span class="environment-badge">
+                DEMO ENVIRONMENT
+            </span>
         </header>
 
         <!-- Presentation -->
         <section id="overview" class="welcome-section">
+
             <div>
-                <p class="eyebrow">WELCOME TO CYBERSHIELD</p>
-                <h2>Build Secure. Deploy Smart. Monitor Everything.</h2>
+                <p class="eyebrow">
+                    WELCOME TO CYBERSHIELD
+                </p>
+
+                <h2>
+                    Build Secure. Deploy Smart. Monitor Everything.
+                </h2>
+
                 <p>
                     Une plateforme qui regroupe les controles
                     de securite, le pipeline CI/CD et la supervision
                     de notre application Spring Boot.
                 </p>
+
                 <a class="primary-button" href="#monitoring">
                     Explorer le monitoring
                 </a>
             </div>
-            <div class="hero-symbol" aria-hidden="true">◈</div>
+
+            <div class="hero-symbol" aria-hidden="true">
+                ◈
+            </div>
+
         </section>
 
         <!-- Cartes principales -->
-        <section class="metrics-section" aria-labelledby="metrics-title">
+        <section class="metrics-section"
+                 aria-labelledby="metrics-title">
+
             <h2 id="metrics-title" class="section-title">
                 Vue generale
             </h2>
@@ -95,46 +129,131 @@
                     <span>GitHub Actions</span>
                 </article>
 
-
-
-               <article class="metric-card">
-                  <p>Monitoring</p>
-                 <h3 id="monitoring-status">En attente</h3>
-                 <span>Prometheus et Grafana</span>
-                 </article>
-
-
+                <article class="metric-card">
+                    <p>Monitoring</p>
+                    <h3 id="monitoring-status">En attente</h3>
+                    <span>Prometheus et Grafana</span>
+                </article>
 
             </div>
         </section>
 
-        <!-- Securite -->
+        <!-- ======================================
+             SECURITY ANALYSIS
+             Resultats du pipeline GitHub Actions #18
+             ====================================== -->
+
         <section id="security" class="content-section">
+
             <div class="section-heading">
                 <h2>Security Analysis</h2>
-                <p>Outils de verification de securite</p>
+                <p>Resultats des controles de securite</p>
             </div>
 
             <div class="tools-grid">
+
+                <!-- GITLEAKS -->
                 <article class="tool-card">
+
                     <h3>Gitleaks</h3>
-                    <p>Detection des secrets exposes dans le depot Git.</p>
+
+                    <p>
+                        Detection des secrets exposes
+                        dans le depot Git.
+                    </p>
+
+                    <p class="status-up">
+                        &#10003; 0 secret detecte
+                    </p>
+
+                    <p>
+                        Scan valide - Pipeline #18
+                    </p>
+
+                    <a href="https://github.com/amsa413/tp-devsecops/actions"
+                       target="_blank"
+                       rel="noopener noreferrer">
+                        Consulter GitHub Actions
+                    </a>
+
                 </article>
 
+                <!-- TRIVY -->
                 <article class="tool-card">
+
                     <h3>Trivy</h3>
-                    <p>Analyse des vulnerabilites des images Docker.</p>
+
+                    <p>
+                        Analyse des vulnerabilites
+                        des images Docker.
+                    </p>
+
+                    <p class="status-up">
+                        &#10003; 0 vulnerabilite detectee
+                    </p>
+
+                    <p>
+                        Scan valide - Pipeline #18
+                    </p>
+
+                    <a href="https://github.com/amsa413/tp-devsecops/actions"
+                       target="_blank"
+                       rel="noopener noreferrer">
+                        Consulter le scan Trivy
+                    </a>
+
                 </article>
 
+                <!-- SONARCLOUD -->
                 <article class="tool-card">
+
                     <h3>SonarCloud</h3>
-                    <p>Analyse de la securite et de la qualite du code.</p>
+
+                    <p>
+                        Analyse de la securite
+                        et de la qualite du code.
+                    </p>
+
+                    <p class="status-up">
+                        &#10003; Quality Gate PASSED
+                    </p>
+
+                    <p>
+                        Couverture globale : 91 %
+                    </p>
+
+                    <p>
+                        Duplications globales : 0 %
+                    </p>
+
+                    <p>
+                        Analyse validee - Pipeline #18
+                    </p>
+
+                    <a href="https://sonarcloud.io"
+                       target="_blank"
+                       rel="noopener noreferrer">
+                        Consulter SonarCloud
+                    </a>
+
                 </article>
+
             </div>
+
+            <p class="section-note">
+                Resultats du pipeline #18.
+                Ces valeurs sont des resultats de scans
+                et ne sont pas actualisees automatiquement.
+            </p>
+
         </section>
 
-        <!-- Pipeline -->
+        <!-- ======================================
+             CI/CD PIPELINE
+             ====================================== -->
+
         <section id="pipeline" class="content-section">
+
             <div class="section-heading">
                 <h2>CI/CD Pipeline</h2>
                 <p>Etapes de notre automatisation DevSecOps</p>
@@ -150,35 +269,50 @@
 
             <p class="section-note">
                 Cette section presente le processus CI/CD.
-                Son statut sera connecte aux resultats reels.
+                Son statut est affiche dans la vue generale
+                depuis GitHub Actions.
             </p>
+
         </section>
 
-        <!-- Monitoring -->
+        <!-- ======================================
+             LIVE MONITORING - PROMETHEUS
+             ====================================== -->
+
         <section id="monitoring" class="content-section">
+
             <div class="section-heading">
                 <h2>Live Monitoring</h2>
-                <p>Observation des performances de l'application</p>
+                <p>
+                    Observation des performances de l'application
+                </p>
             </div>
 
             <div class="monitoring-grid">
-               <article class="monitoring-card">
-                 <h3>CPU Usage</h3>
-                 <p id="cpu-usage">Chargement...</p>
-               </article>
 
+                <!-- CPU -->
+                <article class="monitoring-card">
+                    <h3>CPU Usage</h3>
+                    <p id="cpu-usage">Chargement...</p>
+                </article>
+
+                <!-- JVM MEMORY -->
                 <article class="monitoring-card">
                     <h3>JVM Memory</h3>
                     <p id="jvm-memory">Chargement...</p>
                 </article>
 
+                <!-- HTTP REQUESTS -->
                 <article class="monitoring-card">
                     <h3>HTTP Requests</h3>
                     <p id="http-requests">Chargement...</p>
                 </article>
+
             </div>
+
         </section>
 
+        <!-- Footer -->
         <footer class="footer">
             CyberShield - Projet DevSecOps | Spring Boot
         </footer>
