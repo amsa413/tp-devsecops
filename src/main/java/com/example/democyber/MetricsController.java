@@ -1,3 +1,4 @@
+
 package com.example.democyber;
 
 import java.time.Duration;
@@ -13,6 +14,9 @@ import org.springframework.web.client.RestClient;
 
 @RestController
 public class MetricsController {
+
+    private static final String JOB =
+            "spring-boot-cybershield";
 
     private final RestClient prometheusClient;
 
@@ -43,59 +47,14 @@ public class MetricsController {
     )
     public Map<String, Object> getCpuUsage() {
 
-        try {
-            String query =
-                    "100 * process_cpu_usage{job=\"spring-boot-cybershield\"}";
+        String query =
+                "100 * process_cpu_usage{job=\"" + JOB + "\"}";
 
-            @SuppressWarnings("unchecked")
-            Map<String, Object> response = prometheusClient.get()
-                    .uri("/api/v1/query?query={query}", query)
-                    .retrieve()
-                    .body(Map.class);
-
-            if (response == null ||
-                    !"success".equals(response.get("status"))) {
-                return Map.of("status", "UNAVAILABLE");
-            }
-
-            @SuppressWarnings("unchecked")
-            Map<String, Object> data =
-                    (Map<String, Object>) response.get("data");
-
-            if (data == null) {
-                return Map.of("status", "UNAVAILABLE");
-            }
-
-            @SuppressWarnings("unchecked")
-            List<Map<String, Object>> results =
-                    (List<Map<String, Object>>) data.get("result");
-
-            if (results == null || results.isEmpty()) {
-                return Map.of("status", "UNKNOWN");
-            }
-
-            List<?> value =
-                    (List<?>) results.get(0).get("value");
-
-            if (value == null || value.size() < 2) {
-                return Map.of("status", "UNKNOWN");
-            }
-
-            double cpuPercent =
-                    Double.parseDouble(String.valueOf(value.get(1)));
-
-            if (!Double.isFinite(cpuPercent)) {
-                return Map.of("status", "UNAVAILABLE");
-            }
-
-            return Map.of(
-                    "status", "UP",
-                    "cpuPercent", cpuPercent
-            );
-
-        } catch (Exception e) {
-            return Map.of("status", "UNAVAILABLE");
-        }
+        return lireMetriquePrometheus(
+                query,
+                "cpuPercent",
+                false
+        );
     }
 
     // ==========================================
@@ -109,59 +68,15 @@ public class MetricsController {
     )
     public Map<String, Object> getMemoryUsage() {
 
-        try {
-            String query =
-                    "sum(jvm_memory_used_bytes{job=\"spring-boot-cybershield\",area=\"heap\"}) / 1024 / 1024";
+        String query =
+                "sum(jvm_memory_used_bytes{job=\"" + JOB
+                + "\",area=\"heap\"}) / 1024 / 1024";
 
-            @SuppressWarnings("unchecked")
-            Map<String, Object> response = prometheusClient.get()
-                    .uri("/api/v1/query?query={query}", query)
-                    .retrieve()
-                    .body(Map.class);
-
-            if (response == null ||
-                    !"success".equals(response.get("status"))) {
-                return Map.of("status", "UNAVAILABLE");
-            }
-
-            @SuppressWarnings("unchecked")
-            Map<String, Object> data =
-                    (Map<String, Object>) response.get("data");
-
-            if (data == null) {
-                return Map.of("status", "UNAVAILABLE");
-            }
-
-            @SuppressWarnings("unchecked")
-            List<Map<String, Object>> results =
-                    (List<Map<String, Object>>) data.get("result");
-
-            if (results == null || results.isEmpty()) {
-                return Map.of("status", "UNKNOWN");
-            }
-
-            List<?> value =
-                    (List<?>) results.get(0).get("value");
-
-            if (value == null || value.size() < 2) {
-                return Map.of("status", "UNKNOWN");
-            }
-
-            double memoryMiB =
-                    Double.parseDouble(String.valueOf(value.get(1)));
-
-            if (!Double.isFinite(memoryMiB)) {
-                return Map.of("status", "UNAVAILABLE");
-            }
-
-            return Map.of(
-                    "status", "UP",
-                    "memoryMiB", memoryMiB
-            );
-
-        } catch (Exception e) {
-            return Map.of("status", "UNAVAILABLE");
-        }
+        return lireMetriquePrometheus(
+                query,
+                "memoryMiB",
+                false
+        );
     }
 
     // ==========================================
@@ -175,9 +90,29 @@ public class MetricsController {
     )
     public Map<String, Object> getHttpRequests() {
 
+        String query =
+                "sum(http_server_requests_seconds_count{job=\""
+                + JOB + "\"})";
+
+        return lireMetriquePrometheus(
+                query,
+                "httpRequests",
+                true
+        );
+    }
+
+    // ==========================================
+    // METHODE COMMUNE : PROMETHEUS
+    // ==========================================
+
+    private Map<String, Object> lireMetriquePrometheus(
+            String query,
+            String nomMetrique,
+            boolean valeurEntiere) {
+
         try {
-            String query =
-                    "sum(http_server_requests_seconds_count{job=\"spring-boot-cybershield\"})";
+
+            // 1. Interroger Prometheus
 
             @SuppressWarnings("unchecked")
             Map<String, Object> response = prometheusClient.get()
@@ -185,49 +120,79 @@ public class MetricsController {
                     .retrieve()
                     .body(Map.class);
 
+            // 2. Verifier le statut de la reponse
+
             if (response == null ||
                     !"success".equals(response.get("status"))) {
+
                 return Map.of("status", "UNAVAILABLE");
             }
 
-            @SuppressWarnings("unchecked")
-            Map<String, Object> data =
-                    (Map<String, Object>) response.get("data");
+            // 3. Recuperer les donnees
 
-            if (data == null) {
+            Object dataObject = response.get("data");
+
+            if (!(dataObject instanceof Map<?, ?> data)) {
                 return Map.of("status", "UNAVAILABLE");
             }
 
-            @SuppressWarnings("unchecked")
-            List<Map<String, Object>> results =
-                    (List<Map<String, Object>>) data.get("result");
+            Object resultsObject = data.get("result");
 
-            if (results == null || results.isEmpty()) {
+            if (!(resultsObject instanceof List<?> results)
+                    || results.isEmpty()) {
+
                 return Map.of("status", "UNKNOWN");
             }
 
-            List<?> value =
-                    (List<?>) results.get(0).get("value");
+            // 4. Recuperer la premiere mesure
 
-            if (value == null || value.size() < 2) {
+            Object firstObject = results.get(0);
+
+            if (!(firstObject instanceof Map<?, ?> first)) {
+                return Map.of("status", "UNAVAILABLE");
+            }
+
+            Object valueObject = first.get("value");
+
+            if (!(valueObject instanceof List<?> value)
+                    || value.size() < 2) {
+
                 return Map.of("status", "UNKNOWN");
             }
 
-            double httpRequests =
-                    Double.parseDouble(String.valueOf(value.get(1)));
+            // 5. Convertir la valeur Prometheus
 
-            if (!Double.isFinite(httpRequests) ||
-                    httpRequests < 0 ||
-                    httpRequests > Long.MAX_VALUE) {
+            double valeur = Double.parseDouble(
+                    String.valueOf(value.get(1))
+            );
+
+            if (!Double.isFinite(valeur)) {
                 return Map.of("status", "UNAVAILABLE");
             }
+
+            // 6. Cas des compteurs entiers HTTP
+
+            if (valeurEntiere) {
+
+                if (valeur < 0 || valeur > Long.MAX_VALUE) {
+                    return Map.of("status", "UNAVAILABLE");
+                }
+
+                return Map.of(
+                        "status", "UP",
+                        nomMetrique, (long) valeur
+                );
+            }
+
+            // 7. Cas CPU et JVM Memory
 
             return Map.of(
                     "status", "UP",
-                    "httpRequests", (long) httpRequests
+                    nomMetrique, valeur
             );
 
         } catch (Exception e) {
+
             return Map.of("status", "UNAVAILABLE");
         }
     }
