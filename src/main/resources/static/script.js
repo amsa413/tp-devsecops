@@ -1,7 +1,9 @@
 
 "use strict";
 
-// CyberShield - Vérification de l'état du backend Spring Boot
+// ==========================================
+// CYBERSHIELD - SECURITY DASHBOARD
+// ==========================================
 
 console.log("CyberShield : JavaScript chargé");
 
@@ -15,7 +17,10 @@ function afficherStatut(element, texte, classeCSS) {
     }
 }
 
-// Vérifier l'état du backend
+// ==========================================
+// 1. APPLICATION STATUS - SPRING BOOT
+// ==========================================
+
 async function verifierApplication() {
     const statusElement = document.getElementById("app-status");
 
@@ -55,12 +60,9 @@ async function verifierApplication() {
     }
 }
 
-// Exécuter après le chargement du document HTML
-if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", verifierApplication);
-} else {
-    verifierApplication();
-}
+// ==========================================
+// 2. MONITORING STATUS - PROMETHEUS
+// ==========================================
 
 async function verifierMonitoring() {
     const monitoringElement =
@@ -90,8 +92,10 @@ async function verifierMonitoring() {
 
         if (data.status === "UP") {
             afficherStatut(monitoringElement, "UP", "status-up");
+
         } else if (data.status === "DOWN") {
             afficherStatut(monitoringElement, "DOWN", "status-down");
+
         } else {
             afficherStatut(
                 monitoringElement,
@@ -110,15 +114,9 @@ async function verifierMonitoring() {
     }
 }
 
-if (document.readyState === "loading") {
-    document.addEventListener(
-        "DOMContentLoaded",
-        verifierMonitoring
-    );
-} else {
-    verifierMonitoring();
-}
-
+// ==========================================
+// 3. CI/CD PIPELINE - GITHUB ACTIONS
+// ==========================================
 
 async function verifierPipeline() {
     const pipelineElement =
@@ -156,20 +154,26 @@ async function verifierPipeline() {
             afficherStatut(pipelineElement, "FAILED", "status-down");
 
         } else {
-            afficherStatut(pipelineElement, "UNAVAILABLE", "status-down");
+            afficherStatut(
+                pipelineElement,
+                "UNAVAILABLE",
+                "status-down"
+            );
         }
 
     } catch (error) {
         console.error("Erreur CI/CD Pipeline :", error);
-        afficherStatut(pipelineElement, "UNAVAILABLE", "status-down");
+        afficherStatut(
+            pipelineElement,
+            "UNAVAILABLE",
+            "status-down"
+        );
     }
 }
 
-if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", verifierPipeline);
-} else {
-    verifierPipeline();
-}
+// ==========================================
+// 4. SECURITY STATUS
+// ==========================================
 
 async function verifierSecurite() {
     const securityElement =
@@ -212,11 +216,7 @@ async function verifierSecurite() {
             );
 
         } else if (data.status === "IN_PROGRESS") {
-            afficherStatut(
-                securityElement,
-                "EN COURS",
-                ""
-            );
+            afficherStatut(securityElement, "EN COURS", "");
 
         } else {
             afficherStatut(
@@ -228,7 +228,6 @@ async function verifierSecurite() {
 
     } catch (error) {
         console.error("Erreur Security Status :", error);
-
         afficherStatut(
             securityElement,
             "NON DISPONIBLE",
@@ -237,11 +236,160 @@ async function verifierSecurite() {
     }
 }
 
+// ==========================================
+// 5. CPU USAGE - PROMETHEUS
+// ==========================================
+
+async function verifierCPU() {
+    const cpuElement = document.getElementById("cpu-usage");
+
+    if (!cpuElement) {
+        console.warn("Carte CPU Usage introuvable");
+        return;
+    }
+
+    try {
+        const response = await fetch("/api/metrics/cpu", {
+            cache: "no-store"
+        });
+
+        if (!response.ok) {
+            throw new Error("Erreur HTTP : " + response.status);
+        }
+
+        const data = await response.json();
+
+        if (
+            data.status === "UP" &&
+            typeof data.cpuPercent === "number" &&
+            Number.isFinite(data.cpuPercent)
+        ) {
+            cpuElement.textContent =
+                data.cpuPercent.toFixed(4) + " %";
+
+        } else {
+            cpuElement.textContent = "Non disponible";
+        }
+
+    } catch (error) {
+        console.error("Erreur CPU Usage :", error);
+        cpuElement.textContent = "Non disponible";
+    }
+}
+
+// ==========================================
+// 6. JVM MEMORY - PROMETHEUS
+// ==========================================
+
+async function verifierMemoireJVM() {
+    const memoryElement = document.getElementById("jvm-memory");
+
+    if (!memoryElement) {
+        console.warn("Carte JVM Memory introuvable");
+        return;
+    }
+
+    try {
+        const response = await fetch("/api/metrics/memory", {
+            cache: "no-store"
+        });
+
+        if (!response.ok) {
+            throw new Error("Erreur HTTP : " + response.status);
+        }
+
+        const data = await response.json();
+
+        if (
+            data.status === "UP" &&
+            typeof data.memoryMiB === "number" &&
+            Number.isFinite(data.memoryMiB)
+        ) {
+            memoryElement.textContent =
+                data.memoryMiB.toFixed(2) + " MiB";
+
+        } else {
+            memoryElement.textContent = "Non disponible";
+        }
+
+    } catch (error) {
+        console.error("Erreur JVM Memory :", error);
+        memoryElement.textContent = "Non disponible";
+    }
+}
+
+// ==========================================
+// 7. INITIALISATION DU DASHBOARD
+// ==========================================
+
+function initialiserDashboard() {
+
+    // Vérification des quatre statuts principaux
+    verifierApplication();
+    verifierMonitoring();
+    verifierPipeline();
+    verifierSecurite();
+
+    // Premier chargement des métriques
+    verifierCPU();
+    verifierMemoireJVM();
+    verifierHTTP();
+
+    // Actualisation automatique toutes les 10 secondes
+    setInterval(verifierCPU, 10000);
+    setInterval(verifierMemoireJVM, 10000);
+    setInterval(verifierHTTP, 10000);
+    console.log("CyberShield : dashboard initialisé");
+}
+
+// Attendre le chargement du HTML
 if (document.readyState === "loading") {
     document.addEventListener(
         "DOMContentLoaded",
-        verifierSecurite
+        initialiserDashboard,
+        { once: true }
     );
 } else {
-    verifierSecurite();
+    initialiserDashboard();
+}
+
+/* =========================================
+   CYBERSHIELD - HTTP REQUESTS
+   ========================================= */
+
+async function verifierHTTP() {
+
+    const httpElement = document.getElementById("http-requests");
+
+    if (!httpElement) {
+        console.warn("Carte HTTP Requests introuvable");
+        return;
+    }
+
+    try {
+        const response = await fetch("/api/metrics/http", {
+            cache: "no-store"
+        });
+
+        if (!response.ok) {
+            throw new Error("Erreur HTTP : " + response.status);
+        }
+
+        const data = await response.json();
+
+        if (
+            data.status === "UP" &&
+            typeof data.httpRequests === "number" &&
+            Number.isFinite(data.httpRequests)
+        ) {
+            httpElement.textContent =
+                data.httpRequests.toLocaleString("fr-FR") + " requêtes";
+        } else {
+            httpElement.textContent = "Non disponible";
+        }
+
+    } catch (error) {
+        console.error("Erreur HTTP Requests :", error);
+        httpElement.textContent = "Non disponible";
+    }
 }
