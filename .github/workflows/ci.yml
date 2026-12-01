@@ -1,4 +1,3 @@
-
 name: CI-CD CyberShield
 
 on:
@@ -151,3 +150,43 @@ jobs:
         run: |
           docker tag cybershield:latest "$DOCKERHUB_USERNAME/cybershield:latest"
           docker push "$DOCKERHUB_USERNAME/cybershield:latest"
+
+  # ETAPE 14 : Publier le resume Trivy sur GitHub Pages
+  publish-trivy-pages:
+    needs: build-and-deploy
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Recuperer le resume Trivy
+        uses: actions/download-artifact@v4
+        with:
+          name: cybershield-trivy-report
+          path: rapport-trivy
+
+      - name: Preparer les fichiers publics
+        run: |
+          mkdir -p pages
+          cp rapport-trivy/trivy-summary.json pages/trivy-summary.json
+          echo '<h1>CyberShield - Trivy Security Summary</h1>' > pages/index.html
+
+      - name: Configurer GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Preparer artifact GitHub Pages
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: pages
+
+      - name: Deployer sur GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
