@@ -106,15 +106,34 @@ jobs:
           severity: 'HIGH,CRITICAL'
           exit-code: '0'
           timeout: '20m'
+        
+      # ETAPE 10 BIS : Extraire les resultats Trivy
+      - name: Generer resume des vulnerabilites Trivy
+        if: ${{ !cancelled() && steps.docker_build.outcome == 'success' }}
+        run: |
+          jq '{
+            critical: ([.Results[]?.Vulnerabilities[]? |
+              select(.Severity == "CRITICAL")] | length),
+            high: ([.Results[]?.Vulnerabilities[]? |
+              select(.Severity == "HIGH")] | length),
+            total: ([.Results[]?.Vulnerabilities[]?] | length)
+          }' trivy-report.json > trivy-summary.json
 
+          echo "Resume des vulnerabilites :"
+          cat trivy-summary.json
+
+      
       # ETAPE 11 : Sauvegarder rapport Trivy
       - name: Sauvegarder rapport Trivy
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: cybershield-trivy-report
-          path: trivy-report.json
+          path: |
+            trivy-report.json
+            trivy-summary.json
           if-no-files-found: warn
+
 
       # ETAPE 12 : Connexion securisee a Docker Hub
       - name: Connexion Docker Hub
