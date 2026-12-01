@@ -29,11 +29,22 @@ public class PipelineController {
         requestFactory.setConnectTimeout(Duration.ofSeconds(5));
         requestFactory.setReadTimeout(Duration.ofSeconds(5));
 
-        this.githubClient = RestClient.builder()
+        RestClient.Builder builder = RestClient.builder()
                 .baseUrl("https://api.github.com")
                 .defaultHeader("Accept", "application/vnd.github+json")
-                .requestFactory(requestFactory)
-                .build();
+                .requestFactory(requestFactory);
+
+        // Authentification GitHub facultative
+        String githubToken = System.getenv("GITHUB_TOKEN");
+
+        if (githubToken != null && !githubToken.isBlank()) {
+            builder.defaultHeader(
+                    "Authorization",
+                    "Bearer " + githubToken.trim()
+            );
+        }
+
+        this.githubClient = builder.build();
     }
 
     @GetMapping(
