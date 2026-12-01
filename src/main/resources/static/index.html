@@ -11,7 +11,7 @@
     <title>CyberShield | Security Dashboard</title>
 
     <link rel="stylesheet" href="/style.css">
-    <script src="/script.js?v=4" defer></script>
+    <script src="/script.js?v=5" defer></script>
 </head>
 
 <body>
@@ -140,7 +140,7 @@
 
         <!-- ======================================
              SECURITY ANALYSIS
-             Resultats du pipeline GitHub Actions #18
+             Statuts automatiques GitHub Actions
              ====================================== -->
 
         <section id="security" class="content-section">
@@ -162,12 +162,12 @@
                         dans le depot Git.
                     </p>
 
-                    <p class="status-up">
-                        &#10003; 0 secret detecte
+                    <p id="gitleaks-result">
+                        Chargement...
                     </p>
 
                     <p>
-                        Scan valide - Pipeline #18
+                        Statut du dernier pipeline GitHub Actions
                     </p>
 
                     <a href="https://github.com/amsa413/tp-devsecops/actions"
@@ -188,12 +188,12 @@
                         des images Docker.
                     </p>
 
-                    <p class="status-up">
-                        &#10003; 0 vulnerabilite detectee
+                    <p id="trivy-result">
+                        Chargement...
                     </p>
 
                     <p>
-                        Scan valide - Pipeline #18
+                        Statut du dernier pipeline GitHub Actions
                     </p>
 
                     <a href="https://github.com/amsa413/tp-devsecops/actions"
@@ -214,8 +214,8 @@
                         et de la qualite du code.
                     </p>
 
-                    <p class="status-up">
-                        &#10003; Quality Gate PASSED
+                    <p id="sonarcloud-result">
+                        Chargement...
                     </p>
 
                     <p>
@@ -227,7 +227,7 @@
                     </p>
 
                     <p>
-                        Analyse validee - Pipeline #18
+                        Statut du dernier pipeline GitHub Actions
                     </p>
 
                     <a href="https://sonarcloud.io"
@@ -241,8 +241,10 @@
             </div>
 
             <p class="section-note">
-                Resultats du pipeline #18.
-                Ces valeurs sont des resultats de scans
+                Les statuts Gitleaks, Trivy et SonarCloud
+                seront recuperes depuis GitHub Actions.
+                La couverture et les duplications affichees
+                sont les dernieres valeurs verifiees
                 et ne sont pas actualisees automatiquement.
             </p>
 
@@ -283,6 +285,7 @@
 
             <div class="section-heading">
                 <h2>Live Monitoring</h2>
+
                 <p>
                     Observation des performances de l'application
                 </p>

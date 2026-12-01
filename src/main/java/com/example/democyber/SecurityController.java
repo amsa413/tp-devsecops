@@ -151,4 +151,142 @@ public class SecurityController {
             return Map.of("status", "UNAVAILABLE");
         }
     }
+
+    @GetMapping(
+            value = "/api/security/details",
+            produces = MediaType.APPLICATION_JSON_VALUE
+    )
+    public Map<String, Object> getSecurityDetails() {
+
+        Map<String, Object> details = new java.util.HashMap<>();
+
+        details.put("gitleaks", "UNKNOWN");
+        details.put("trivy", "UNKNOWN");
+        details.put("sonarcloud", "UNKNOWN");
+
+        try {
+            @SuppressWarnings("unchecked")
+            Map<String, Object> runsResponse = githubClient.get()
+                    .uri("/repos/amsa413/tp-devsecops/actions/"
+                            + "workflows/ci.yml/runs?branch=main&per_page=1")
+                    .retrieve()
+                    .body(Map.class);
+
+            if (runsResponse == null) {
+                details.put("status", "UNAVAILABLE");
+                return details;
+            }
+
+            @SuppressWarnings("unchecked")
+            List<Map<String, Object>> runs =
+                    (List<Map<String, Object>>)
+                            runsResponse.get("workflow_runs");
+
+            if (runs == null || runs.isEmpty()) {
+                details.put("status", "UNKNOWN");
+                return details;
+            }
+
+            Map<String, Object> lastRun = runs.get(0);
+
+            Number runId = (Number) lastRun.get("id");
+            details.put("runId", runId.longValue());
+
+            if (!"completed".equals(lastRun.get("status"))) {
+                details.put("status", "IN_PROGRESS");
+                return details;
+            }
+
+            @SuppressWarnings("unchecked")
+            Map<String, Object> jobsResponse = githubClient.get()
+                    .uri("/repos/amsa413/tp-devsecops/actions/"
+                            + "runs/{id}/jobs?per_page=100",
+                            runId.longValue())
+                    .retrieve()
+                    .body(Map.class);
+
+            if (jobsResponse == null) {
+                details.put("status", "UNAVAILABLE");
+                return details;
+            }
+
+            @SuppressWarnings("unchecked")
+            List<Map<String, Object>> jobs =
+                    (List<Map<String, Object>>)
+                            jobsResponse.get("jobs");
+
+            if (jobs == null || jobs.isEmpty()) {
+                details.put("status", "UNKNOWN");
+                return details;
+            }
+
+            for (Map<String, Object> job : jobs) {
+
+                @SuppressWarnings("unchecked")
+                List<Map<String, Object>> steps =
+                        (List<Map<String, Object>>) job.get("steps");
+
+                if (steps == null) {
+                    continue;
+                }
+
+                for (Map<String, Object> step : steps) {
+
+                    String name = String.valueOf(step.get("name"));
+                    String conclusion =
+                            String.valueOf(step.get("conclusion"));
+
+                    String result = switch (conclusion) {
+                        case "success" -> "SUCCESS";
+                        case "failure" -> "FAILED";
+                        default -> "UNKNOWN";
+                    };
+
+                    switch (name) {
+                        case "Scanner les secrets avec Gitleaks" ->
+                                details.put("gitleaks", result);
+
+                        case "Scanner image Docker avec Trivy" ->
+                                details.put("trivy", result);
+
+                        case "Analyser le code avec SonarCloud" ->
+                                details.put("sonarcloud", result);
+
+                        default -> {
+                            // Autre etape du pipeline
+                        }
+                    }
+                }
+            }
+
+            boolean allPassed =
+                    "SUCCESS".equals(details.get("gitleaks"))
+                    && "SUCCESS".equals(details.get("trivy"))
+                    && "SUCCESS".equals(details.get("sonarcloud"));
+
+            boolean anyFailed =
+                    "FAILED".equals(details.get("gitleaks"))
+                    || "FAILED".equals(details.get("trivy"))
+                    || "FAILED".equals(details.get("sonarcloud"));
+
+            details.put(
+                    "status",
+                    allPassed ? "CHECKS_PASSED"
+                            : anyFailed ? "CHECKS_FAILED"
+                            : "UNKNOWN"
+            );
+
+        } catch (Exception e) {
+
+            logger.error(
+                    "Erreur de recuperation des details de securite : {}",
+                    e.getClass().getSimpleName()
+            );
+
+            details.put("status", "UNAVAILABLE");
+        }
+
+        return details;
+    }
+
 }

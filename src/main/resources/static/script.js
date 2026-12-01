@@ -329,6 +329,7 @@ function initialiserDashboard() {
     verifierMonitoring();
     verifierPipeline();
     verifierSecurite();
+    verifierDetailsSecurite();
 
     // Premier chargement des métriques
     verifierCPU();
@@ -339,6 +340,7 @@ function initialiserDashboard() {
     setInterval(verifierCPU, 10000);
     setInterval(verifierMemoireJVM, 10000);
     setInterval(verifierHTTP, 10000);
+    setInterval(verifierDetailsSecurite, 60000);
     console.log("CyberShield : dashboard initialisé");
 }
 
@@ -391,5 +393,76 @@ async function verifierHTTP() {
     } catch (error) {
         console.error("Erreur HTTP Requests :", error);
         httpElement.textContent = "Non disponible";
+    }
+}
+
+/* =========================================
+   8. SECURITY ANALYSIS - GITHUB ACTIONS
+   ========================================= */
+
+async function verifierDetailsSecurite() {
+
+    const outils = {
+        gitleaks: document.getElementById("gitleaks-result"),
+        trivy: document.getElementById("trivy-result"),
+        sonarcloud: document.getElementById("sonarcloud-result")
+    };
+
+    try {
+        const response = await fetch("/api/security/details", {
+            method: "GET",
+            cache: "no-store",
+            headers: {
+                "Accept": "application/json"
+            }
+        });
+
+        if (!response.ok) {
+            throw new Error("Erreur HTTP : " + response.status);
+        }
+
+        const data = await response.json();
+
+        for (const [nom, element] of Object.entries(outils)) {
+
+            if (!element) {
+                console.warn("Carte de securite introuvable :", nom);
+                continue;
+            }
+
+            const statut = data[nom];
+
+            if (statut === "SUCCESS") {
+                afficherStatut(element, "SUCCESS", "status-up");
+
+            } else if (statut === "FAILED") {
+                afficherStatut(element, "FAILED", "status-down");
+
+            } else {
+                afficherStatut(element, "NON DISPONIBLE", "");
+            }
+        }
+
+        console.log(
+            "CyberShield : details de securite recuperes",
+            data.status
+        );
+
+    } catch (error) {
+
+        console.error(
+            "Erreur Security Analysis :",
+            error
+        );
+
+        for (const element of Object.values(outils)) {
+            if (element) {
+                afficherStatut(
+                    element,
+                    "NON DISPONIBLE",
+                    "status-down"
+                );
+            }
+        }
     }
 }

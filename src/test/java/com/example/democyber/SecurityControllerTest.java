@@ -254,4 +254,65 @@ class SecurityControllerTest {
 
         verifierStatut("UNAVAILABLE");
     }
+
+    @Test
+    void retourneDetailsQuandTousLesScansReussissent() {
+
+        Map<String, Object> resultat =
+                controller.getSecurityDetails();
+
+        assertEquals("SUCCESS", resultat.get("gitleaks"));
+        assertEquals("SUCCESS", resultat.get("trivy"));
+        assertEquals("SUCCESS", resultat.get("sonarcloud"));
+        assertEquals("CHECKS_PASSED", resultat.get("status"));
+        assertEquals(42L, resultat.get("runId"));
+    }
+
+    @Test
+    void retourneDetailsQuandGitleaksEchoue() {
+
+        jobsBody = jobsAvecResultats(
+                "failure", "success", "success"
+        );
+
+        Map<String, Object> resultat =
+                controller.getSecurityDetails();
+
+        assertEquals("FAILED", resultat.get("gitleaks"));
+        assertEquals("SUCCESS", resultat.get("trivy"));
+        assertEquals("SUCCESS", resultat.get("sonarcloud"));
+        assertEquals("CHECKS_FAILED", resultat.get("status"));
+    }
+
+    @Test
+    void retourneDetailsQuandWorkflowEstEnCours() {
+
+        runsBody = """
+                {
+                  "workflow_runs": [
+                    {"id":42,"status":"in_progress"}
+                  ]
+                }
+                """;
+
+        Map<String, Object> resultat =
+                controller.getSecurityDetails();
+
+        assertEquals("IN_PROGRESS", resultat.get("status"));
+        assertEquals("UNKNOWN", resultat.get("gitleaks"));
+        assertEquals("UNKNOWN", resultat.get("trivy"));
+        assertEquals("UNKNOWN", resultat.get("sonarcloud"));
+    }
+
+    @Test
+    void retourneDetailsQuandGithubEstIndisponible() {
+
+        runsHttpStatus = 500;
+
+        Map<String, Object> resultat =
+                controller.getSecurityDetails();
+
+        assertEquals("UNAVAILABLE", resultat.get("status"));
+    }
+
 }
