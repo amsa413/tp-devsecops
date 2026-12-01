@@ -36,11 +36,24 @@ public class SecurityController {
         factory.setConnectTimeout(Duration.ofSeconds(5));
         factory.setReadTimeout(Duration.ofSeconds(5));
 
-        githubClient = RestClient.builder()
-                .baseUrl("https://api.github.com")
-                .defaultHeader("Accept", "application/vnd.github+json")
-                .requestFactory(factory)
-                .build();
+
+RestClient.Builder builder = RestClient.builder()
+        .baseUrl("https://api.github.com")
+        .defaultHeader("Accept", "application/vnd.github+json")
+        .requestFactory(factory);
+
+// Lire le token depuis une variable d'environnement
+String githubToken = System.getenv("GITHUB_TOKEN");
+
+if (githubToken != null && !githubToken.isBlank()) {
+    builder.defaultHeader(
+            "Authorization",
+            "Bearer " + githubToken
+    );
+}
+
+githubClient = builder.build();
+
     }
 
     @GetMapping(

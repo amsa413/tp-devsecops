@@ -2,7 +2,7 @@
 "use strict";
 
 // ==========================================
-// CYBERSHIELD - SECURITY DASHBOARD
+// CYBERSHIELD - SECURITY DASHBOARD V2
 // ==========================================
 
 console.log("CyberShield : JavaScript chargé");
@@ -336,12 +336,24 @@ function initialiserDashboard() {
     verifierMemoireJVM();
     verifierHTTP();
 
-    // Actualisation automatique toutes les 10 secondes
+    // NOUVEAU : premier chargement Trivy
+    verifierStatistiquesTrivy();
+
+    // Actualisation automatique des métriques
+    // toutes les 10 secondes
     setInterval(verifierCPU, 10000);
     setInterval(verifierMemoireJVM, 10000);
     setInterval(verifierHTTP, 10000);
+
+    // Actualisation des détails de sécurité
+    // toutes les 60 secondes
     setInterval(verifierDetailsSecurite, 60000);
-    console.log("CyberShield : dashboard initialisé");
+
+    // NOUVEAU : actualisation automatique Trivy
+    // toutes les 60 secondes
+    setInterval(verifierStatistiquesTrivy, 60000);
+
+    console.log("CyberShield V2 : dashboard initialisé");
 }
 
 // Attendre le chargement du HTML
@@ -355,9 +367,9 @@ if (document.readyState === "loading") {
     initialiserDashboard();
 }
 
-/* =========================================
-   CYBERSHIELD - HTTP REQUESTS
-   ========================================= */
+// ==========================================
+// 8. HTTP REQUESTS - PROMETHEUS
+// ==========================================
 
 async function verifierHTTP() {
 
@@ -386,6 +398,7 @@ async function verifierHTTP() {
         ) {
             httpElement.textContent =
                 data.httpRequests.toLocaleString("fr-FR") + " requêtes";
+
         } else {
             httpElement.textContent = "Non disponible";
         }
@@ -396,9 +409,9 @@ async function verifierHTTP() {
     }
 }
 
-/* =========================================
-   8. SECURITY ANALYSIS - GITHUB ACTIONS
-   ========================================= */
+// ==========================================
+// 9. SECURITY ANALYSIS - GITHUB ACTIONS
+// ==========================================
 
 async function verifierDetailsSecurite() {
 
@@ -426,7 +439,7 @@ async function verifierDetailsSecurite() {
         for (const [nom, element] of Object.entries(outils)) {
 
             if (!element) {
-                console.warn("Carte de securite introuvable :", nom);
+                console.warn("Carte de sécurité introuvable :", nom);
                 continue;
             }
 
@@ -444,7 +457,7 @@ async function verifierDetailsSecurite() {
         }
 
         console.log(
-            "CyberShield : details de securite recuperes",
+            "CyberShield : détails de sécurité récupérés",
             data.status
         );
 
@@ -464,5 +477,94 @@ async function verifierDetailsSecurite() {
                 );
             }
         }
+    }
+}
+
+// ==========================================
+// 10. TRIVY - STATISTIQUES DYNAMIQUES
+// ==========================================
+
+async function verifierStatistiquesTrivy() {
+
+    const elements = {
+        critical: document.getElementById("trivy-critical"),
+        high: document.getElementById("trivy-high"),
+        total: document.getElementById("trivy-total")
+    };
+
+    // Affichage en cas d'erreur
+    function afficherIndisponible() {
+        for (const element of Object.values(elements)) {
+            if (element) {
+                element.textContent = "Non disponible";
+            }
+        }
+    }
+
+    try {
+        // Appel du backend Spring Boot
+        const response = await fetch("/api/security/trivy-summary", {
+            method: "GET",
+            cache: "no-store",
+            headers: {
+                "Accept": "application/json"
+            }
+        });
+
+        if (!response.ok) {
+            throw new Error("Erreur HTTP : " + response.status);
+        }
+
+        const data = await response.json();
+
+        // Vérifier la disponibilité des statistiques
+        if (data.status !== "UP") {
+            throw new Error("Statistiques Trivy indisponibles");
+        }
+
+        // Vérifier que les résultats sont des entiers positifs ou nuls
+        for (const [nom, element] of Object.entries(elements)) {
+            const valeur = data[nom];
+
+            if (
+                !Number.isSafeInteger(valeur) ||
+                valeur < 0
+            ) {
+                throw new Error(
+                    "Valeur Trivy invalide : " + nom
+                );
+            }
+
+            if (!element) {
+                console.warn(
+                    "Élément Trivy introuvable : " + nom
+                );
+            }
+        }
+
+        // Vérifier la cohérence des chiffres
+        if (data.total !== data.critical + data.high) {
+            throw new Error("Résumé Trivy incohérent");
+        }
+
+        // Afficher les chiffres dans le dashboard
+        for (const [nom, element] of Object.entries(elements)) {
+            if (element) {
+                element.textContent = String(data[nom]);
+            }
+        }
+
+        console.log(
+            "CyberShield : statistiques Trivy actualisées",
+            data
+        );
+
+    } catch (error) {
+        console.error(
+            "Erreur statistiques Trivy :",
+            error
+        );
+
+        afficherIndisponible();
     }
 }
