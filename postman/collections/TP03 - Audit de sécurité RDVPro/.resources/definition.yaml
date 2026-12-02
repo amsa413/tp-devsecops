@@ -1,0 +1,5 @@
+$kind: collection
+variables:
+  token_sana: ""
+  token_lab: ""
+  token_manager: ""

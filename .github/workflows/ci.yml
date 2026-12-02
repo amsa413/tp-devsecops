@@ -198,6 +198,8 @@ jobs:
         uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4.0.5
 
   # ETAPE 15 : Analyse de securite du pipeline CI/CD
+    # ETAPE 15 : Analyse de securite du pipeline CI/CD
+
   zizmor-security:
     name: Scanner GitHub Actions avec Zizmor
     runs-on: ubuntu-latest

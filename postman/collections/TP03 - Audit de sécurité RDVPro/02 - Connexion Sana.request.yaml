@@ -1,0 +1,28 @@
+$kind: http-request
+description: ""
+url: http://127.0.0.1:18080/auth/login
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \  \"email\": \"student@rdvpro.test\",\r
+
+    \  \"password\": \"Student!2026\"\r
+
+    }"
+scripts:
+  - type: afterResponse
+    code: "const response = pm.response.json();\r
+
+      \r
+
+      pm.collectionVariables.set(\r
+
+      \    \"token_sana\",\r
+
+      \    response.data.access_token\r
+
+      );"
+    language: text/javascript
+order: 2000
