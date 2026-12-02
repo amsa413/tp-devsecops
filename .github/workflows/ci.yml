@@ -51,6 +51,13 @@ jobs:
             -Dsonar.projectKey="$SONAR_PROJECT_KEY" \
             -Dsonar.qualitygate.wait=true
 
+      # ETAPE 5 BIS : Analyse de securite du Dockerfile
+      - name: Analyser Dockerfile avec Hadolint
+        run: |
+          docker run --rm -i hadolint/hadolint:latest \
+            hadolint --failure-threshold error - < Dockerfile
+
+
       # ETAPE 6 : Construire l'image Docker - TP1
       - name: Construire image Docker CyberShield
         id: docker_build
