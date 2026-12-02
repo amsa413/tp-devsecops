@@ -197,3 +197,22 @@ jobs:
       - name: Deployer sur GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+
+  # ETAPE 15 : Analyse de securite du pipeline CI/CD
+  zizmor-security:
+    name: Scanner GitHub Actions avec Zizmor
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Recuperer le code
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+
+      - name: Analyser les workflows avec Zizmor
+        uses: zizmorcore/zizmor-action@bd12b495c90993a4301c73398142281a61499af3 # v0.9.0
+        with:
+          advanced-security: false
+          inputs: .github/workflows
+
