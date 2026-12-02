@@ -1,3 +1,4 @@
+
 name: CI-CD CyberShield
 
 on:
@@ -19,6 +20,7 @@ jobs:
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       # ETAPE 2 : Detection des secrets - TP2
       - name: Scanner les secrets avec Gitleaks
@@ -56,7 +58,6 @@ jobs:
         run: |
           docker run --rm -i hadolint/hadolint:latest \
             hadolint --failure-threshold error - < Dockerfile
-
 
       # ETAPE 6 : Construire l'image Docker - TP1
       - name: Construire image Docker CyberShield
@@ -112,7 +113,7 @@ jobs:
           severity: 'HIGH,CRITICAL'
           exit-code: '0'
           timeout: '20m'
-        
+
       # ETAPE 10 BIS : Extraire les resultats Trivy
       - name: Generer resume des vulnerabilites Trivy
         if: ${{ !cancelled() && steps.docker_build.outcome == 'success' }}
@@ -128,7 +129,6 @@ jobs:
           echo "Resume des vulnerabilites :"
           cat trivy-summary.json
 
-      
       # ETAPE 11 : Sauvegarder rapport Trivy
       - name: Sauvegarder rapport Trivy
         if: always()
@@ -139,7 +139,6 @@ jobs:
             trivy-report.json
             trivy-summary.json
           if-no-files-found: warn
-
 
       # ETAPE 12 : Connexion securisee a Docker Hub
       - name: Connexion Docker Hub
@@ -175,7 +174,7 @@ jobs:
 
     steps:
       - name: Recuperer le resume Trivy
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: cybershield-trivy-report
           path: rapport-trivy
@@ -187,32 +186,33 @@ jobs:
           echo '<h1>CyberShield - Trivy Security Summary</h1>' > pages/index.html
 
       - name: Configurer GitHub Pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5.0.0
 
       - name: Preparer artifact GitHub Pages
-        uses: actions/upload-pages-artifact@v4
+        uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4.0.0
         with:
           path: pages
 
       - name: Deployer sur GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
-
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4.0.5
 
   # ETAPE 15 : Analyse de securite du pipeline CI/CD
   zizmor-security:
     name: Scanner GitHub Actions avec Zizmor
     runs-on: ubuntu-latest
+
     permissions:
       contents: read
 
     steps:
       - name: Recuperer le code
-        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
 
       - name: Analyser les workflows avec Zizmor
-        uses: zizmorcore/zizmor-action@bd12b495c90993a4301c73398142281a61499af3 # v0.9.0
+        uses: zizmorcore/zizmor-action@bd12b495c90993a4301c73398142281a61499af3
         with:
           advanced-security: false
           inputs: .github/workflows
-
